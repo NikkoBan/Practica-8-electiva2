@@ -1,0 +1,39 @@
+---
+- name: Configurar los cinco servidores Ubuntu
+  hosts: servidores
+  become: true
+  tasks:
+    - name: Actualizar la cache de APT
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Crear el usuario itla
+      ansible.builtin.user:
+        name: itla
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    - name: Crear el directorio de la aplicacion
+      ansible.builtin.file:
+        path: /home/itla/app
+        state: directory
+        owner: itla
+        group: itla
+        mode: "0755"
+
+    - name: Crear hola.txt en la aplicacion
+      ansible.builtin.copy:
+        dest: /home/itla/app/hola.txt
+        content: "Hola desde {{ inventory_hostname }}. Configurado con Ansible.\n"
+        owner: itla
+        group: itla
+        mode: "0644"
+
+    - name: Instalar cowsay y htop
+      ansible.builtin.apt:
+        name:
+          - cowsay
+          - htop
+        state: present
